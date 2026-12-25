@@ -1,6 +1,6 @@
 # SmartFlow Traffic Intelligence 🚦
-<img width="829" height="230" alt="3D 3" src="https://github.com/user-attachments/assets/1d16bcbd-3cbd-41f0-9840-a214c911f4b9" />
-<img width="808" height="227" alt="3D 4" src="https://github.com/user-attachments/assets/ed9dfaf7-4f0f-4560-a82f-3fe2ec9cbca0" />
+<img width="729" height="530" alt="3D 3" src="https://github.com/user-attachments/assets/1d16bcbd-3cbd-41f0-9840-a214c911f4b9" />
+<img width="708" height="327" alt="3D 4" src="https://github.com/user-attachments/assets/ed9dfaf7-4f0f-4560-a82f-3fe2ec9cbca0" />
 
 ### Intelligent Traffic Management Platform
 
