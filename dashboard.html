@@ -1,0 +1,527 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+
+    <title>SmartFlow | Traffic Intelligence</title>
+
+    <link rel="stylesheet" href="{% static 'traffic/style.css' %}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script defer src="{% static 'traffic/app.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+
+<body
+    data-state-url="{% url 'traffic-signal-list' %}"
+    data-simulate-url="{% url 'simulate-traffic' %}"
+    data-ambulance-url="{% url 'ambulance-priority' %}"
+    data-cancel-url=""
+    data-incident-url="{% url 'incident-list' %}"
+    data-history-url="{% url 'traffic-history' %}"
+    data-events-url="{% url 'traffic-event-list' %}"
+    data-analytics-url="{% url 'traffic-analytics' %}"
+>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🚦</div>
+
+            <div class="brand-info">
+                <h2>SmartFlow</h2>
+                <span>Where Algorithms Meet Traffic Intelligence</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <p class="menu-heading">MAIN MENU</p>
+
+            <a href="#dashboard" class="nav-link active">
+                <span class="nav-icon">◈</span>
+                <span class="nav-text">Dashboard</span>
+            </a>
+
+            <a href="#intersection" class="nav-link">
+                <span class="nav-icon">▦</span>
+                <span class="nav-text">Live Intersection</span>
+            </a>
+
+            <a href="#analytics" class="nav-link">
+                <span class="nav-icon">▥</span>
+                <span class="nav-text">Analytics</span>
+            </a>
+
+            <a href="#event-history" class="nav-link">
+                <span class="nav-icon">◷</span>
+                <span class="nav-text">Event History</span>
+            </a>
+
+            <p class="menu-heading">SYSTEM</p>
+
+            <a href="#control-center" class="nav-link">
+                <span class="nav-icon">⚙</span>
+                <span class="nav-text">Traffic Control</span>
+            </a>
+
+        </div>
+
+        <div class="sidebar-bottom">
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+
+                <div>
+                    <strong>System Online</strong>
+                    <small>SmartFlow Engine</small>
+                </div>
+            </div>
+              <!-- LOGOUT BUTTON -->
+            <div class="logout-section">
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-btn">
+                        <span>↪</span>
+                        <span>Logout</span>
+                    </button>
+                </form>
+            </div>
+            <div class="sidebar-footer">
+                SmartFlow Traffic System
+                <small>Version 1.0</small>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="page-heading">
+                <h1>Traffic Intelligence Dashboard</h1>
+                <p>Real-time traffic monitoring and intelligent control system</p>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="live-indicator">
+                    <span class="status-dot"></span>
+                    LIVE SYSTEM
+                </div>
+
+                <div class="clock" id="clock">
+                    --:--:--
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="dashboard-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>System Overview</h2>
+                    <p>Current traffic performance and system statistics</p>
+                </div>
+            </div>
+
+
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Vehicles</span>
+                        <span class="stat-icon blue">▣</span>
+                    </div>
+                    <h2 id="totalVehicles">0</h2>
+                    <small>Vehicles detected</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Traffic Density</span>
+                        <span class="stat-icon orange">▥</span>
+                    </div>
+                    <h2 id="trafficDensity">0%</h2>
+                    <small>Current road density</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Green Signal Time</span>
+                        <span class="stat-icon green">◉</span>
+                    </div>
+                    <h2 id="greenTime">30s</h2>
+                    <small>Signal timing</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Congestion Prediction</span>
+                        <span class="stat-icon purple">⌁</span>
+                    </div>
+                    <h2 id="predictionStatus">Waiting</h2>
+                    <small>Traffic congestion status</small>
+                </div>
+
+            </div>
+
+
+            <!-- 3D INTERSECTION -->
+            <section id="intersection" class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Live Traffic Intersection</h2>
+                        <p>3D four-way road intersection visualization</p>
+                    </div>
+
+                    <span class="live-badge">
+                        <span class="status-dot"></span>
+                        LIVE
+                    </span>
+                </div>
+
+                <div class="intersection-container">
+
+                    <div id="scene-container" class="scene-container">
+                        <div class="scene-loading">
+                            Initializing 3D Traffic Environment...
+                        </div>
+                    </div>
+
+                    <div class="intersection-legend">
+                        <span><i class="legend-dot red"></i> Red Signal</span>
+                        <span><i class="legend-dot yellow"></i> Yellow Signal</span>
+                        <span><i class="legend-dot green"></i> Green Signal</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- TRAFFIC SIGNALS -->
+            <section class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Traffic Signal Monitoring</h2>
+                        <p>Current signal status for all four directions</p>
+                    </div>
+                </div>
+
+                <div class="signal-grid">
+
+                    <div class="signal-card" data-direction="north">
+                        <h3>North Road</h3>
+                        <div class="traffic-light" id="signal-north">
+                            <span class="light red"></span>
+                            <span class="light yellow"></span>
+                            <span class="light green"></span>
+                        </div>
+                        <strong id="north-signal-status">RED</strong>
+                    </div>
+
+                    <div class="signal-card" data-direction="south">
+                        <h3>South Road</h3>
+                        <div class="traffic-light" id="signal-south">
+                            <span class="light red"></span>
+                            <span class="light yellow"></span>
+                            <span class="light green"></span>
+                        </div>
+                        <strong id="south-signal-status">RED</strong>
+                    </div>
+
+                    <div class="signal-card" data-direction="east">
+                        <h3>East Road</h3>
+                        <div class="traffic-light" id="signal-east">
+                            <span class="light red"></span>
+                            <span class="light yellow"></span>
+                            <span class="light green"></span>
+                        </div>
+                        <strong id="east-signal-status">RED</strong>
+                    </div>
+
+                    <div class="signal-card" data-direction="west">
+                        <h3>West Road</h3>
+                        <div class="traffic-light" id="signal-west">
+                            <span class="light red"></span>
+                            <span class="light yellow"></span>
+                            <span class="light green"></span>
+                        </div>
+                        <strong id="west-signal-status">RED</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- DIRECTIONAL DENSITY -->
+            <section class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Directional Traffic Density</h2>
+                        <p>Vehicle distribution across four roads</p>
+                    </div>
+                </div>
+
+                <div class="density-grid">
+
+                    <div class="density-item">
+                        <div class="density-info">
+                            <span>North</span>
+                            <strong id="north-count">{{ latest.north_count|default:"0" }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill blue" id="north-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="density-item">
+                        <div class="density-info">
+                            <span>South</span>
+                            <strong id="south-count">{{ latest.south_count|default:"0" }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill green" id="south-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="density-item">
+                        <div class="density-info">
+                            <span>East</span>
+                            <strong id="east-count">{{ latest.east_count|default:"0" }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill orange" id="east-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="density-item">
+                        <div class="density-info">
+                            <span>West</span>
+                            <strong id="west-count">{{ latest.west_count|default:"0" }}</strong>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill purple" id="west-bar"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CONTROL CENTER -->
+            <section id="control-center" class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Traffic Control Center</h2>
+                        <p>Manage traffic simulation and emergency operations</p>
+                    </div>
+                </div>
+
+                <div class="control-grid">
+
+                    <button id="simulateBtn" class="control-btn primary-btn">
+                        <span>↻</span>
+                        Run Traffic Simulation
+                    </button>
+
+                    <button id="ambulanceBtn" class="control-btn emergency-btn">
+                        <span>✚</span>
+                        Ambulance Priority
+                    </button>
+
+                    <button id="incidentBtn" class="control-btn warning-btn">
+                        <span>⚠</span>
+                        Report Incident
+                    </button>
+
+                </div>
+
+                <div id="control-message" class="control-message" aria-live="polite">
+                    System Ready
+                </div>
+
+            </section>
+
+
+            <!-- ANALYTICS -->
+            <!-- ANALYTICS -->
+<section id="analytics" class="content-panel">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Traffic Analytics</h2>
+            <p>Traffic performance and vehicle statistics</p>
+        </div>
+    </div>
+
+    <div class="analytics-grid">
+
+        <!-- LEFT: TRAFFIC VOLUME -->
+        <div class="analytics-card">
+            <div class="analytics-card-heading">
+                <div>
+                    <h3>Traffic Volume</h3>
+                    <p>Vehicle movement analysis</p>
+                </div>
+                <span class="analytics-label">LIVE</span>
+            </div>
+
+            <div class="analytics-chart">
+                <canvas id="trafficChart"></canvas>
+            </div>
+        </div>
+
+        <!-- RIGHT: CONGESTION TREND -->
+        <div class="analytics-card">
+            <div class="analytics-card-heading">
+                <div>
+                    <h3>Congestion Trend</h3>
+                    <p>Traffic congestion analysis</p>
+                </div>
+                <span class="analytics-label">LIVE</span>
+            </div>
+
+            <div class="analytics-chart">
+                <canvas id="congestionChart"></canvas>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+            <!-- TRAFFIC OVERVIEW -->
+            <section class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Traffic Overview</h2>
+                        <p>Current congestion information</p>
+                    </div>
+                </div>
+
+                <div class="overview-grid">
+
+                    <div class="overview-item">
+                        <span>Current Congestion</span>
+                        <strong id="congestionLevel">
+                            {{ latest.congestion_level|default:"Waiting" }}
+                        </strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span>System Status</span>
+                        <strong class="success-text">Operational</strong>
+                    </div>
+
+                    <div class="overview-item">
+                        <span>Monitoring Mode</span>
+                        <strong>Simulation</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- EVENT HISTORY -->
+            <section id="event-history" class="content-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Event History</h2>
+                        <p>Latest traffic events and system activities</p>
+                    </div>
+                </div>
+
+                <div class="event-table-wrapper">
+
+                    <table class="event-table">
+
+                        <thead>
+                            <tr>
+                                <th>Event Type</th>
+                                <th>Direction</th>
+                                <th>Description</th>
+                                <th>Date & Time</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="eventHistory">
+
+                            {% for event in events %}
+
+                            <tr>
+                                <td>{{ event.get_event_type_display }}</td>
+                                <td>{{ event.direction|title }}</td>
+                                <td>{{ event.description }}</td>
+                                <td>{{ event.created_at|date:"M d, Y H:i" }}</td>
+                            </tr>
+
+                            {% empty %}
+
+                            <tr>
+                                <td colspan="4" class="empty-message">
+                                    No traffic events recorded yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="dashboard-footer">
+                <p>© 2026 SmartFlow Traffic Intelligence System</p>
+                <span>Intelligent Traffic Management Dashboard</span>
+            </footer>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
