@@ -1,8 +1,11 @@
-
 #!/usr/bin/env bash
 
 set -o errexit
 
+echo "Installing dependencies..."
 pip install -r requirements.txt
 
-python manage.py migrate
+echo "Running database migrations..."
+python manage.py migrate --noinput
+
+echo "Build completed successfully!"
