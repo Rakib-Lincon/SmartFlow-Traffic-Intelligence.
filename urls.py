@@ -1,46 +1,20 @@
 
 
-from .views import simulate_traffic, ambulance_priority, traffic_analytics, traffic_history
+from traffic.views import dashboard
+from django.contrib import admin
 from django.urls import path, include
-from rest_framework.routers import DefaultRouter
-
-from .views import (
-    TrafficSnapshotViewSet,
-    TrafficEventViewSet,
-    TrafficSignalViewSet,
-    IncidentViewSet,
-)
-
-router = DefaultRouter()
-
-router.register(
-    'snapshots',
-    TrafficSnapshotViewSet,
-    basename='traffic-snapshot'
-)
-
-router.register(
-    'events',
-    TrafficEventViewSet,
-    basename='traffic-event'
-)
-
-router.register(
-    'signals',
-    TrafficSignalViewSet,
-    basename='traffic-signal'
-)
-
-router.register(
-    'incidents',
-    IncidentViewSet,
-    basename='incident'
-)
+from django.contrib.auth import views as auth_views
 
 urlpatterns = [
-    path('', include(router.urls)),
-    path('simulate/', simulate_traffic, name='simulate-traffic'),
-    path('ambulance/', ambulance_priority, name='ambulance-priority'),
-    path('analytics/', traffic_analytics, name='traffic-analytics'),
-    path('history/', traffic_history, name='traffic-history'),
+    path('admin/', admin.site.urls),
+
+    path('api/', include('traffic.urls')),
+
+    path('login/', auth_views.LoginView.as_view(
+        template_name='registration/login.html'
+    ), name='login'),
+
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+
+    path('', dashboard, name='dashboard'),
 ]
