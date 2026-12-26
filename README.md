@@ -157,6 +157,8 @@ Open the application in your browser:
 
 ```text
 http://127.0.0.1:8000/
+
+https://smartflow-traffic-intelligence.onrender.com
 ```
 
 ---
