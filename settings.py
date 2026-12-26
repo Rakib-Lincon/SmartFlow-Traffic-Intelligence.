@@ -28,9 +28,10 @@ SECRET_KEY = 'django-insecure-)ranoqdj7m2mdxa2nnaljm3qm611$j4s#(_v2@y0b1p%%@t_$n
 DEBUG = True
 
 ALLOWED_HOSTS = [
-     "localhost",
+    "localhost",
     "127.0.0.1",
     "smartflow-traffic-intelligence-web.onrender.com",
+    "smartflow-traffic-intelligence.onrender.com",
 ]
 
 
