@@ -27,7 +27,11 @@ SECRET_KEY = 'django-insecure-)ranoqdj7m2mdxa2nnaljm3qm611$j4s#(_v2@y0b1p%%@t_$n
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+     "localhost",
+    "127.0.0.1",
+    "smartflow-traffic-intelligence-web.onrender.com",
+]
 
 
 # Application definition
